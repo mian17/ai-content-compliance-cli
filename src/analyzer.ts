@@ -1,0 +1,86 @@
+import OpenAI from 'openai';
+import { zodResponseFormat } from 'openai/helpers/zod';
+import type { Config, AnalysisResult } from './types.js';
+import { AnalysisResponseSchema } from './types.js';
+
+export class AIAnalyzer {
+  private client: OpenAI;
+  private config: Config;
+
+  constructor(config: Config) {
+    this.config = config;
+    this.client = new OpenAI({
+      baseURL: config.ai_config.base_url,
+      apiKey: config.ai_config.api_key
+    });
+  }
+
+  async analyzePage(pageNumber: number, text: string): Promise<AnalysisResult | null> {
+    const prompt = this.config.analysis_prompt
+      .replace('{page_number}', String(pageNumber))
+      .replace('{text_content}', text);
+
+    let lastError: Error | null = null;
+    let callSucceeded = false;
+
+    // Try primary model first
+    for (let attempt = 0; attempt < this.config.ai_config.max_retries; attempt++) {
+      try {
+        const result = await this.callModel(this.config.ai_config.primary_model, prompt);
+        callSucceeded = true;
+        return result; // result may be null (no violation) or object (violation found)
+      } catch (error) {
+        lastError = error as Error;
+        if (attempt < this.config.ai_config.max_retries - 1) {
+          await this.delay(1000);
+        }
+      }
+    }
+
+    // Only fallback if all retries failed (callSucceeded is false)
+    if (!callSucceeded) {
+      try {
+        const result = await this.callModel(this.config.ai_config.fallback_model, prompt);
+        return result;
+      } catch (error) {
+        console.error(`Fallback model also failed: ${(error as Error).message}`);
+      }
+    }
+
+    throw lastError || new Error('All models failed');
+  }
+
+  private async callModel(model: string, prompt: string): Promise<AnalysisResult | null> {
+    // @ts-expect-error - beta.chat.completions.parse is not in types yet
+    const response = await this.client.beta.chat.completions.parse({
+      model: model,
+      messages: [
+        { role: 'system', content: 'You are a content compliance analyzer.' },
+        { role: 'user', content: prompt }
+      ],
+      response_format: zodResponseFormat(AnalysisResponseSchema, 'analysis_response')
+    });
+
+    const parsed = response.choices[0]?.message?.parsed;
+
+    if (!parsed) {
+      throw new Error('No response from AI');
+    }
+
+    // Filter: only return if violation found
+    if (!parsed.found_violation) {
+      return null;
+    }
+
+    return {
+      page: parsed.page,
+      concerning_text: parsed.concerning_text,
+      reason: parsed.reason,
+      suggestion: parsed.suggestion
+    };
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+}

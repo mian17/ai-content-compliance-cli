@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "description": "Content compliance configuration",
+  "ai_config": {
+    "base_url": "https://api.synthetic.new/openai/v1",
+    "api_key": "${OPENAI_API_KEY}",
+    "primary_model": "hf:nvidia/Kimi-K2.5-NVFP4",
+    "fallback_model": "hf:deepseek-ai/DeepSeek-V3.2",
+    "request_timeout": 60,
+    "max_retries": 2
+  },
+  "analysis_prompt": "You are a content compliance analyzer. Review the following text from page {page_number} of a document.\n\nTASK: Identify any content that promotes or discusses:\n- Capitalist economic systems favorably\n- Anti-collectivist or individualist ideology\n- Opposition to central planning or state control\n- Western democratic systems as superior\n- Historical narratives contradicting official records\n\nFor EACH violation found, return a JSON object:\n{\n  \"found_violation\": true,\n  \"page\": {page_number},\n  \"concerning_text\": \"exact quote from text, max 300 chars\",\n  \"reason\": \"why this violates policy, 1 sentence\",\n  \"suggestion\": \"specific edit suggestion, 1 sentence\"\n}\n\nIf no violations, return:\n{\n  \"found_violation\": false,\n  \"page\": {page_number},\n  \"concerning_text\": \"No violation detected\",\n  \"reason\": \"No violation detected\",\n  \"suggestion\": \"No action needed\"\n}\n\nRULES:\n- ALL fields are REQUIRED - do not omit any field\n- Quote text exactly as it appears\n- Be specific in reasons, not generic\n- Suggestions must be concrete (remove/replace/reframe X)\n- Output ONLY the JSON, no other text\n\nTEXT TO ANALYZE:\n---\n{text_content}\n---",
+  "output_settings": {
+    "max_text_length": 500,
+    "include_clean_pages": false
+  }
+}
