@@ -25,6 +25,7 @@
 - Create: `tsconfig.json`
 - Create: `.gitignore`
 - Create: `.env.example`
+- Create: `media/` directory (for test PDFs)
 
 **Step 1: Initialize npm project**
 
@@ -32,6 +33,7 @@ Run:
 ```bash
 cd /home/night/WebstormProjects/test/ai-censor-for-communism
 npm init -y
+mkdir -p media
 ```
 
 **Step 2: Install dependencies**
@@ -90,7 +92,7 @@ OPENAI_API_KEY=your_api_key_here
 
 Run:
 ```bash
-mkdir -p src config tests
+mkdir -p src config media
 ```
 
 **Step 7: Commit**
@@ -703,7 +705,7 @@ Copy `config/example-config.json` to `config/config.json` and set your API key i
 
 Run:
 ```bash
-npm start -- --input tests/sample.pdf --config config/config.json --verbose
+npm start -- --input media/sample.pdf --config config/config.json --verbose
 ```
 
 Expected: PDF processed, CSV output created, violations reported.
@@ -721,7 +723,7 @@ Expected: Error message, exit code 3.
 
 Run:
 ```bash
-npm start -- --input tests/sample.pdf
+npm start -- --input media/sample.pdf
 ```
 
 Expected: Error message, exit code 1.
@@ -804,7 +806,7 @@ All tasks complete. The CLI tool is ready for POC testing.
 **Quick test:**
 ```bash
 npm run build
-npm start -- --input tests/sample.pdf --config config/config.json --verbose
+npm start -- --input media/sample.pdf --config config/config.json --verbose
 ```
 
 **Success criteria:**
