@@ -51,8 +51,7 @@ export class AIAnalyzer {
   }
 
   private async callModel(model: string, prompt: string): Promise<AnalysisResult | null> {
-    // @ts-expect-error - beta.chat.completions.parse is not in types yet
-    const response = await this.client.beta.chat.completions.parse({
+    const response = await this.client.chat.completions.parse({
       model: model,
       messages: [
         { role: 'system', content: 'You are a content compliance analyzer.' },

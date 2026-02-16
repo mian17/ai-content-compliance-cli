@@ -6,11 +6,9 @@ import type { Config, AnalysisResult } from '../src/types.js';
 vi.mock('openai', () => {
   return {
     default: class MockOpenAI {
-      beta = {
-        chat: {
-          completions: {
-            parse: vi.fn(),
-          },
+      chat = {
+        completions: {
+          parse: vi.fn(),
         },
       };
 
@@ -72,7 +70,7 @@ describe('AI analyzer', () => {
 
       // Access the mocked client and set up mock
       const client = (analyzer as any).client;
-      client.beta.chat.completions.parse.mockResolvedValue(mockResponse);
+      client.chat.completions.parse.mockResolvedValue(mockResponse);
 
       const result = await analyzer.analyzePage(1, 'Some text content');
 
@@ -102,7 +100,7 @@ describe('AI analyzer', () => {
       };
 
       const client = (analyzer as any).client;
-      client.beta.chat.completions.parse.mockResolvedValue(mockResponse);
+      client.chat.completions.parse.mockResolvedValue(mockResponse);
 
       const result = await analyzer.analyzePage(1, 'Clean text');
 
@@ -114,7 +112,7 @@ describe('AI analyzer', () => {
       const client = (analyzer as any).client;
 
       // First 2 calls fail (retry count), then fallback succeeds
-      client.beta.chat.completions.parse
+      client.chat.completions.parse
         .mockRejectedValueOnce(new Error('Network error'))
         .mockRejectedValueOnce(new Error('Network error'))
         .mockResolvedValueOnce({
@@ -136,7 +134,7 @@ describe('AI analyzer', () => {
       const result = await analyzer.analyzePage(1, 'Text');
 
       // Should have been called multiple times (2 retries + 1 fallback)
-      expect(client.beta.chat.completions.parse).toHaveBeenCalled();
+      expect(client.chat.completions.parse).toHaveBeenCalled();
       expect(result).not.toBeNull();
       expect(result?.concerning_text).toBe('Found on fallback');
     });
@@ -146,7 +144,7 @@ describe('AI analyzer', () => {
       const client = (analyzer as any).client;
 
       // All calls fail
-      client.beta.chat.completions.parse.mockRejectedValue(new Error('API Error'));
+      client.chat.completions.parse.mockRejectedValue(new Error('API Error'));
 
       await expect(analyzer.analyzePage(1, 'Text')).rejects.toThrow();
     });
