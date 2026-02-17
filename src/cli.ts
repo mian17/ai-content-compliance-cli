@@ -2,11 +2,14 @@
 
 import { Command } from 'commander';
 import * as dotenv from 'dotenv';
+import * as path from 'path';
+import * as url from 'url';
 import { analyzeDocument } from './index.js';
 import type { CLIOptions } from './types.js';
 
-// Load environment variables
-dotenv.config();
+// Load environment variables from project root (not current working directory)
+const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const program = new Command();
 
