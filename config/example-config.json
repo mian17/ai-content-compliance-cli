@@ -2,10 +2,10 @@
   "version": "1.0",
   "description": "Content compliance configuration",
   "ai_config": {
-    "base_url": "https://api.synthetic.new/openai/v1",
+    "base_url": "",
     "api_key": "${OPENAI_API_KEY}",
-    "primary_model": "hf:nvidia/Kimi-K2.5-NVFP4",
-    "fallback_model": "hf:deepseek-ai/DeepSeek-V3.2",
+    "primary_model": "",
+    "fallback_model": "",
     "request_timeout": 60,
     "max_retries": 2
   },
