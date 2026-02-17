@@ -4,3 +4,4 @@ dist/
 *.csv
 *.log
 .DS_Store
+.worktrees/
