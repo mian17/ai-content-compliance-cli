@@ -19,6 +19,7 @@ export interface AIConfig {
 export interface OutputSettings {
   max_text_length: number;
   include_clean_pages: boolean;
+  max_concerning_text_length?: number; // Max length for AI response concerning_text (default: 300)
 }
 
 // Analysis result types

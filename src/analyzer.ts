@@ -51,10 +51,15 @@ export class AIAnalyzer {
   }
 
   private async callModel(model: string, prompt: string): Promise<AnalysisResult | null> {
+    const maxLength = this.config.output_settings.max_concerning_text_length || 300;
+
     const response = await this.client.chat.completions.parse({
       model: model,
       messages: [
-        { role: 'system', content: 'You are a content compliance analyzer.' },
+        {
+          role: 'system',
+          content: `You are a content compliance analyzer. If you find a violation, provide the EXACT QUOTE from the text (max ${maxLength} characters), reason, and suggestion. If no violation is found, return found_violation: false.`
+        },
         { role: 'user', content: prompt }
       ],
       response_format: zodResponseFormat(AnalysisResponseSchema, 'analysis_response')
