@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AIAnalyzer } from '../src/analyzer.js';
 import type { Config, AnalysisResult } from '../src/types.js';
 
@@ -25,6 +25,11 @@ describe('AI analyzer', () => {
   let mockConfig: Config;
 
   beforeEach(() => {
+    // Set required environment variables
+    process.env.AI_BASE_URL = 'https://api.example.com';
+    process.env.AI_PRIMARY_MODEL = 'primary-model';
+    process.env.AI_FALLBACK_MODEL = 'fallback-model';
+
     mockConfig = {
       ai_config: {
         base_url: 'https://api.example.com',
@@ -40,6 +45,13 @@ describe('AI analyzer', () => {
         include_clean_pages: false,
       },
     };
+  });
+
+  afterEach(() => {
+    // Clean up env vars
+    delete process.env.AI_BASE_URL;
+    delete process.env.AI_PRIMARY_MODEL;
+    delete process.env.AI_FALLBACK_MODEL;
   });
 
   describe('AIAnalyzer', () => {
