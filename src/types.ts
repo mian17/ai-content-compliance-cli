@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+export const SUPPORTED_LANGUAGES: Record<string, string> = {
+  en: 'English',
+  vi: 'Vietnamese'
+};
+
 // Configuration types
 export interface Config {
   ai_config: AIConfig;
@@ -47,4 +52,5 @@ export interface CLIOptions {
   output?: string;
   config: string;
   verbose?: boolean;
+  language?: string;
 }
