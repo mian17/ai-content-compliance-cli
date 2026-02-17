@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGUAGES } from '../types.js';
+import { SUPPORTED_LANGUAGES } from '../src/types.js';
 
 describe('CLI Language Validation', () => {
   test('SUPPORTED_LANGUAGES contains expected languages', () => {
