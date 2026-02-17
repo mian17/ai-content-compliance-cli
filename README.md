@@ -10,13 +10,46 @@ npm install
 
 ## Configuration
 
-1. Copy `config/example-config.json` to `config/config.json`
-2. Set your API key: `export OPENAI_API_KEY=your_key`
-3. Customize the analysis prompt as needed
+### 1. Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+- `OPENAI_API_KEY` - Your API key for the AI service
+- `AI_BASE_URL` - Base URL for the API endpoint (e.g., `https://api.openai.com/v1`)
+- `AI_PRIMARY_MODEL` - Primary model to use (e.g., `gpt-4o-mini`)
+- `AI_FALLBACK_MODEL` - Fallback model if primary fails (e.g., `gpt-3.5-turbo`)
+
+Optional variables:
+- `AI_REQUEST_TIMEOUT` - Request timeout in seconds (default: 60)
+- `AI_MAX_RETRIES` - Max retry attempts (default: 2)
+
+### 2. Config File
+
+Copy `config/example-config.json` to `config/config.json`:
+
+```bash
+cp config/example-config.json config/config.json
+```
+
+The config file contains:
+- `analysis_prompt` - Customize the analysis instructions
+- `output_settings` - Control output formatting
+
+Model settings in the config file are optional and will be overridden by environment variables if set.
 
 ## Usage
 
+Load environment variables first:
+
 ```bash
+# Load .env file
+export $(cat .env | xargs)
+
 # Single file
 npm start -- --input document.pdf --config config/config.json
 
