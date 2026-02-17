@@ -34,5 +34,7 @@ export function generateOutputPath(
 ): string {
   // Remove .pdf extension (case-insensitive)
   const basename = path.basename(inputFile).replace(/\.pdf$/i, '');
-  return path.join(outputDir, `${basename}_analysis.csv`);
+  // Nanosecond timestamp prefix for uniqueness
+  const nanoseconds = process.hrtime.bigint().toString();
+  return path.join(outputDir, `${nanoseconds}_${basename}_analysis.csv`);
 }

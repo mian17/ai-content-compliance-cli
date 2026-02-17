@@ -86,19 +86,25 @@ describe('csv writer', () => {
   });
 
   describe('generateOutputPath', () => {
-    it('generates path from PDF file path', () => {
+    it('generates path from PDF file path with nanosecond prefix', () => {
       const result = generateOutputPath('/path/to/document.pdf', '/output');
-      expect(result).toBe('/output/document_analysis.csv');
+      expect(result).toMatch(/\/output\/\d+_document_analysis\.csv/);
     });
 
     it('handles PDF with uppercase extension', () => {
       const result = generateOutputPath('/path/to/DOCUMENT.PDF', '/output');
-      expect(result).toBe('/output/DOCUMENT_analysis.csv');
+      expect(result).toMatch(/\/output\/\d+_DOCUMENT_analysis\.csv/);
     });
 
     it('handles file without directory', () => {
       const result = generateOutputPath('file.pdf', '/output');
-      expect(result).toBe('/output/file_analysis.csv');
+      expect(result).toMatch(/\/output\/\d+_file_analysis\.csv/);
+    });
+
+    it('generates unique paths for subsequent calls', () => {
+      const result1 = generateOutputPath('document.pdf', '/output');
+      const result2 = generateOutputPath('document.pdf', '/output');
+      expect(result1).not.toBe(result2);
     });
   });
 });
