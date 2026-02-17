@@ -22,9 +22,21 @@ program
   .option('-i, --input <path>', 'Path to PDF file or directory (required)', '')
   .option('-o, --output <dir>', 'Output directory for CSV files (default: input directory)')
   .option('-c, --config <path>', 'Path to configuration JSON file (required)', '')
+  .option('-l, --lang <code>', 'Output language for reason and suggestion (default: en)', 'en')
   .option('-v, --verbose', 'Enable verbose logging', false)
   .action(async (options) => {
     try {
+      // Validate language
+      const { SUPPORTED_LANGUAGES } = await import('./types.js');
+
+      if (options.lang && !SUPPORTED_LANGUAGES[options.lang]) {
+        const supported = Object.entries(SUPPORTED_LANGUAGES)
+          .map(([code, name]) => `${code} (${name})`)
+          .join(', ');
+        console.error(`Error: Unsupported language '${options.lang}'. Supported languages: ${supported}`);
+        process.exit(1);
+      }
+
       // Validate required options
       if (!options.input) {
         console.error('Error: --input is required');
@@ -40,6 +52,7 @@ program
         input: options.input,
         output: options.output,
         config: options.config,
+        language: options.lang,
         verbose: options.verbose
       };
 
