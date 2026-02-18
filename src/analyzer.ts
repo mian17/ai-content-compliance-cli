@@ -6,9 +6,11 @@ import { AnalysisResponseSchema } from './types.js';
 export class AIAnalyzer {
   private client: OpenAI;
   private config: Config;
+  private language: string;
 
-  constructor(config: Config) {
+  constructor(config: Config, language?: string) {
     this.config = config;
+    this.language = language || 'en';
     this.client = new OpenAI({
       baseURL: config.ai_config.base_url,
       apiKey: config.ai_config.api_key
@@ -58,7 +60,7 @@ export class AIAnalyzer {
       messages: [
         {
           role: 'system',
-          content: `You are a content compliance analyzer. If you find a violation, provide the EXACT QUOTE from the text (max ${maxLength} characters), reason, and suggestion. If no violation is found, return found_violation: false.`
+          content: this.getSystemPrompt(maxLength)
         },
         { role: 'user', content: prompt }
       ],
@@ -86,5 +88,15 @@ export class AIAnalyzer {
 
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  private getSystemPrompt(maxLength: number): string {
+    const languageName = this.getLanguageName(this.language);
+    return `You are a content compliance analyzer. Respond in ${languageName}. If you find a violation, provide the EXACT QUOTE from the text (max ${maxLength} characters), reason, and suggestion. If no violation is found, return found_violation: false.`;
+  }
+
+  private getLanguageName(code: string): string {
+    const names: Record<string, string> = { en: 'English', vi: 'Vietnamese' };
+    return names[code] || 'English';
   }
 }

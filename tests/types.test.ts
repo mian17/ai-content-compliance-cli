@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import {
   AnalysisResponseSchema,
+  SUPPORTED_LANGUAGES,
   type Config,
   type AIConfig,
   type OutputSettings,
@@ -119,6 +120,45 @@ describe('types', () => {
 
       expect(options.input).toBe('./test.pdf');
       expect(options.verbose).toBe(true);
+    });
+  });
+
+  describe('language support', () => {
+    it('SUPPORTED_LANGUAGES constant exists', () => {
+      expect(SUPPORTED_LANGUAGES).toBeDefined();
+      expect(Object.keys(SUPPORTED_LANGUAGES)).toContain('en');
+      expect(Object.keys(SUPPORTED_LANGUAGES)).toContain('vi');
+      expect(SUPPORTED_LANGUAGES.en).toBe('English');
+      expect(SUPPORTED_LANGUAGES.vi).toBe('Vietnamese');
+    });
+
+    it('CLIOptions supports optional language field', () => {
+      const optionsWithLang: CLIOptions = {
+        input: './test.pdf',
+        config: './config.json',
+        language: 'en',
+      };
+
+      expect(optionsWithLang.language).toBe('en');
+    });
+
+    it('CLIOptions with Vietnamese language', () => {
+      const optionsWithVi: CLIOptions = {
+        input: './test.pdf',
+        config: './config.json',
+        language: 'vi',
+      };
+
+      expect(optionsWithVi.language).toBe('vi');
+    });
+
+    it('CLIOptions without language field is valid', () => {
+      const optionsWithoutLang: CLIOptions = {
+        input: './test.pdf',
+        config: './config.json',
+      };
+
+      expect(optionsWithoutLang.language).toBeUndefined();
     });
   });
 });

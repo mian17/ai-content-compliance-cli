@@ -8,6 +8,7 @@ import type { AnalysisResult, CLIOptions } from './types.js';
 
 export async function analyzeDocument(options: CLIOptions): Promise<void> {
   const verbose = options.verbose || false;
+  const language = options.language || 'en';
 
   // Validate required options
   if (!options.input) {
@@ -47,7 +48,7 @@ export async function analyzeDocument(options: CLIOptions): Promise<void> {
   if (verbose) console.log(`Found ${files.length} PDF(s) to analyze`);
 
   // Process each file
-  const analyzer = new AIAnalyzer(config);
+  const analyzer = new AIAnalyzer(config, language);
   let successCount = 0;
   let failCount = 0;
 
