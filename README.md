@@ -58,6 +58,9 @@ npm start -- --input ./documents/ --config config/config.json
 
 # Verbose mode
 npm start -- --input document.pdf --config config/config.json --verbose
+
+# Vietnamese output
+npm start -- --input document.pdf --config config/config.json --lang vi
 ```
 
 ## Options
@@ -65,6 +68,9 @@ npm start -- --input document.pdf --config config/config.json --verbose
 - `-i, --input <path>` - Path to PDF file or directory (required)
 - `-o, --output <dir>` - Output directory (default: input directory)
 - `-c, --config <path>` - Configuration file (required)
+- `-l, --lang <code>` - Output language for reason and suggestion (default: en)
+  - Supported: `en` (English), `vi` (Vietnamese)
+  - `concerning_text` remains in original language (exact quote)
 - `-v, --verbose` - Enable detailed logging
 
 ## Output
@@ -94,6 +100,7 @@ npm run dev -- --input document.pdf --config config/config.json
 ## Testing
 
 This project follows strict TDD (Test-Driven Development):
-- 32 unit tests covering all modules
+- 57 tests across 11 test files
+- Unit tests + integration tests with real API calls
 - RED → GREEN → REFACTOR cycle
 - All tests passing
