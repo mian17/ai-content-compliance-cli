@@ -18,9 +18,15 @@ export class AIAnalyzer {
   }
 
   async analyzePage(pageNumber: number, text: string): Promise<AnalysisResult | null> {
+    const languageName = this.getLanguageName(this.language);
+    const languageInstruction = this.language !== 'en'
+      ? `\n\nIMPORTANT LANGUAGE INSTRUCTION: You MUST respond and provide ALL content (including the 'reason' and 'suggestion' fields) in ${languageName}.`
+      : '';
+
     const prompt = this.config.analysis_prompt
       .replace('{page_number}', String(pageNumber))
-      .replace('{text_content}', text);
+      .replace('{text_content}', text)
+      + languageInstruction;
 
     let lastError: Error | null = null;
     let callSucceeded = false;
