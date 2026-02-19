@@ -1,4 +1,4 @@
-# AI Censorship CLI Tool
+# AI Content Compliance CLI Tool
 
 AI-powered content compliance analyzer for PDF documents.
 
